@@ -27,13 +27,9 @@ HELM_VALUES_FILE_DR=values.dr.yaml
 AKS_CLUSTER_NAME_DR=aks-kr02-krs-r-shared01
 AKS_NAMESPACE_DR=nsp-kr02-r-vitality01
 
-//twistlock
-TWISTLOCK_ADDR=https://us-east1.cloud.twistlock.com/us-2-158255088
-TWISTLOCK_SECURE_LEVEL=critical
-
 //##############배포 환경별 설정##############//
 //NODE_LABEL (ex : master, node01_msa_dev_uat)
-NODE_LABEL=node01_msa_dev_uat
+NODE_LABEL=master
 
 //Bitbucket branch (ex : develop, uat, production)
 BRANCH=production
@@ -53,8 +49,10 @@ ACR_NAME=acrkr02krcpshared01
 //jenkins에 등록해 놓은 docker hub credentials 이름(dev, uat : VIT_ACR_NONPROD, prod : VIT_ACR_PROD)
 DOCKER_CREDENTIALS=VIT_ACR_PROD
 
+DEPLOY_CHECK_MIN_WAIT=1
 
-//[VIT-contents PROD_BUILD] Jenkins Script
+
+//[VIT-contents PROD_DEPLOY] Jenkins Script
 def CommonModule = null
 
 pipeline {
@@ -92,8 +90,6 @@ pipeline {
         DEPLOYMENT = "${PROJECT_NAME}"
         DOCKER_IMAGE_NAME = "${git_project_key}/${git_repo_name}"
         HELM_RELEASE_NAME = "${PROJECT_NAME}"
-        
-        ACR_URL_DEV = "acrkr02krcnshared01.azurecr.io"
     }
     
 //    timestamps {
@@ -103,253 +99,182 @@ pipeline {
                     script {
                         echo "######## ${STAGE_NAME} Stage Start.........."
                         CommonModule = load "${PIPELINE_COMMON_MODULE}"
-                        if (CommonModule != null) {
+                        if(CommonModule != null) {
                             CommonModule.LogJ(CommonModule.LOG_TYPE_INFO, "Loading Common Modules")
                             try {
+                                //Clean Workspace
+                                cleanWs()
                                 // Set Jira issue key if needed
                                 CommonModule.SetIssueKey()
-                                CommonModule.JiraREST_Send_SetResultInProgress("${build_env}", "${JIRA_CF_BUILD_DEPLOY_RESULT}")
-
-                                // checkout source on local
-                                CommonModule.CheckoutBranch()
-
-                                // checkout latest merge commit
-                                sh 'git checkout -f ${BRANCH}'
-                            } catch(e) {
-                                CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                                // Send fail result to Jira
-                                CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
+                                CommonModule.JiraREST_Send_SetResultInProgress("${deploy_env}", "${JIRA_CF_BUILD_DEPLOY_RESULT}")
+                                
+                                //if(VERSION_LABEL != null &amp;&amp; CommonModule.isNullOrEmptyStr("${VERSION_LABEL}") == false) {
+                                    strVersionLabel = "${JIRA_ISSUE_KEY}"
+                                //}
+                            }
+                            catch(e) {
+                                CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "Initialize stage is fail")
                                 error("${e}")
                             }
-                        } else {
+                        }
+                        else {
                             error("Fail to load CommonModule!!!")
                         }
-                        echo "######## ${STAGE_NAME} Stage End.........."
+                        echo "######## ${STAGE_NAME} Stage Start.........."
                     }
                 }
             }
 
-            stage('Build') {
+            stage('Auto Select Image') {
                 steps{
                     script {
                         try {
                             echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            configFileProvider([configFile(fileId: 'vit-maven-setting', variable: 'MAVEN_GLOBAL_SETTINGS')]) {
-                                sh '''
-                                    export JAVA_HOME=${JAVA_PATH}
-                                    export PATH=$JAVA_HOME/bin:$PATH
-                                    echo "JDK VERSION ============================="
-                                    java -version
-                                    ${MVN_PATH}/bin/mvn -f ${POM_PATH} clean package -gs ${MAVEN_GLOBAL_SETTINGS}
+                            // MI az login
+                            sh """
+                                cp -r ${VIT_MI_AZ_CONFIG} ./.azure
+                                export AZURE_CONFIG_DIR=./.azure
+                                az login --identity --username ${VIT_MI_OBJECT_ID}
+                            """
+                            //이미지를 읽어서 표출 
+                            def azureScript = '''
+                                export AZURE_CONFIG_DIR=./.azure
+                                az acr repository show-tags -n $ACR_NAME --repository $DOCKER_IMAGE_NAME --output tsv | grep "$JIRA_ISSUE_KEY" | sort -r | head -n 10
                                 '''
-                            }
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-        
-            stage('NonPRD ACR Login'){
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            withCredentials([usernamePassword(credentialsId: 'VIT_ACR_NONPROD', passwordVariable: 'DOCKERHUB_CREDENTIALS_PSW', usernameVariable: 'DOCKERHUB_CREDENTIALS_USR')]) {
-                                sh 'cp -r ${VIT_ACR_NPRD_CONFIG} ./.docker_config_nprd'
-                                sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker --config ./.docker_config_nprd login $ACR_URL_DEV -u $DOCKERHUB_CREDENTIALS_USR --password-stdin' // ACR 로그인
-                            }
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-                // steps {
-                //     withCredentials([string(credentialsId: DOCKER_CREDENTIALS, variable: 'TOKEN')]) {
-                //         sh 'echo $TOKEN | docker login $ACR_URL -u $DOCKER_USERNAME --password-stdin' // ACR 로그인
-                //     }
-                // }
-            }
-
-            stage('Build Docker Image for PROD') {                
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            // 현재 날짜와 빌드 번호 가져오기
-                            def currentDate = new Date().format('yyMMdd.HHmmss')
-                            //def buildNumber = currentBuild.getNumber()
-
-                            // Docker 이미지 빌드 및 태깅
-                            env.IMAGE_TAG  = "$BRANCH-$currentDate"
-                            if (JIRA_ISSUE_KEY != null &amp;&amp; JIRA_ISSUE_KEY != '' ) {
-                                IMAGE_TAG = IMAGE_TAG + "-" + JIRA_ISSUE_KEY
-                            }
-                            env.IMAGE_URL = "$ACR_URL/$DOCKER_IMAGE_NAME:$IMAGE_TAG"
+                            def imgList = sh(returnStdout: true, script: azureScript).trim().split("\n")
                             
-                            sh '''
-                            export DOCKER_CONFIG=./.docker_config_nprd
-                            docker build -t $IMAGE_URL -f ${DOCKERFILE_PATH} .
-                            '''
-
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-
-            stage('Twistlock Image Scan') {
-                steps {
-                    script {
-                        env.TWISTLOCK_RESULT_FILENAME = "$git_repo_name-$IMAGE_TAG"+".json"
-                        env.nexus_result_path = "repository/${NEXUS_REPO_PATH}/twistlock_result/${PROJECT_NAME}/"  //빌드된 파일을 공통모듈을 사용해서 artifact 로 저장하기 위해 사용
-                        echo "twistlock_result_filename = $twistlock_result_filename"
-                        echo "nexus_result_path = $nexus_result_path"
-
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            azureKeyVault(credentialID: 'MI-CICD-NONPROD', secrets: [[envVariable: 'TWID', name: 'prisma-ci-user-acckey-id', secretType: 'Secret'], [envVariable: 'TWPW', name: 'prisma-ci-user-acckey-pw', secretType: 'Secret']]) {
-                              sh '''
-                                twistcli images scan --address $TWISTLOCK_ADDR -u $TWID -p $TWPW  $IMAGE_URL --output-file $TWISTLOCK_RESULT_FILENAME 
-                              '''   
-                            } 
-                        }    
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            sh '''
-                            echo 'COMPLIANCE_SCAN_PASSED:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].complianceScanPassed')
-                            echo 'VULNERABILITY_SCAN_PASSED:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].vulnerabilityScanPassed')
-                            echo 'VULNERLIST:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].vulnerabilities[]' | jq 'select(.severity == \"'\"${TWISTLOCK_SECURE_LEVEL}\"'\") | {id, severity, description, link, fixDate}' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\\n//g')
-                            echo 'COMPLIANCELIST:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].compliances[]' | jq 'select(.severity == \"'\"${TWISTLOCK_SECURE_LEVEL}\"'\") | {id, severity, description, title}'| sed -e ':a' -e 'N' -e '$!ba' -e 's/\\n//g')
-                            '''
-                            try {    
-                                CommonModule.UploadArtifact("./", "${nexus_result_path}", "${TWISTLOCK_RESULT_FILENAME}", "${TWISTLOCK_RESULT_FILENAME}", "")
-                                // Send success result to Jira
-                                CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
-                            }    
-                            catch(e) {
-                                CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "Twistlock scan stage is fail")
-                                // Send fail result to Jira
-                                CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
-                                error("${e}")
-                            } 
-                        }    
-                    }
-
-                }
-            }
-
-            stage('Push to PROD ACR') {
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            withCredentials([usernamePassword(credentialsId: DOCKER_CREDENTIALS, passwordVariable: 'DOCKERHUB_CREDENTIALS_PSW_PROD', usernameVariable: 'DOCKERHUB_CREDENTIALS_USR_PROD')]) {
-                                sh 'cp -r ${VIT_ACR_PRD_CONFIG} ./.docker_config_prd'
-                                sh 'echo $DOCKERHUB_CREDENTIALS_PSW_PROD | docker --config ./.docker_config_prd login $ACR_URL -u $DOCKERHUB_CREDENTIALS_USR_PROD --password-stdin' // ACR 로그인
-                                
-                                sh '''
-                                export DOCKER_CONFIG=./.docker_config_prd
-                                docker push $IMAGE_URL
-                                '''
-                                echo "Doker Image Name and Tag ============================="
-                                echo "    $IMAGE_URL"
-                            }
+                            //SELECTED_TAG = input message: 'Select a tag', parameters: [choice(choices: imgList.join("\n"), description: '', name: 'IMAGE')]  
+                            SELECTED_TAG = imgList[0]
+                            echo "selected tag: $SELECTED_TAG"
+                            IMAGE_URL = "$ACR_URL/$DOCKER_IMAGE_NAME:$SELECTED_TAG"
+                            echo "Image url: $IMAGE_URL"
 
                             echo "######## ${STAGE_NAME} Stage End.........."
                             // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
                         } catch(e) {
                             CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
                             // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
                             error("${e}")
                         }
                     }
                 }
-            }
+            }            
 
-            stage('Jar Artifact Nexus Upload') {
+             stage('Get Helm file from Nexus') {
                 steps{
                     script {
                         try {
                             echo "######## ${STAGE_NAME} Stage Start.........."
 
-                            // Upload artifact to nexus repository
-                            def target_artifact = "$git_repo_name-$IMAGE_TAG"+".jar"
-                            CommonModule.UploadArtifact("./target/", "${nexus_repository}", "$git_repo_name*.jar", "${target_artifact}", "")
-
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-
-            stage('Helm File compression for PROD') {
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            echo IMAGE_TAG
-                            env.BUILD_FILE = "$git_repo_name-$IMAGE_TAG"+".zip"
-                            echo BUILD_FILE
-                            sh '''
-                                echo $BUILD_FILE
-                                zip -r $BUILD_FILE './helm'
-                            '''
-
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-            
-            stage('Helm upload to Nexus') {
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
+                            HELM_FILE = "$git_repo_name-$SELECTED_TAG"+".zip"
+                            echo "HELM_FILE: $HELM_FILE"
 
                             withCredentials([usernamePassword(credentialsId: NEXUS_ARTIFACT, usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                                sh '''
-                                echo ${nexus_helm_url}
-                                curl -v -u ${USERNAME}:${PASSWORD} --upload-file ./$BUILD_FILE ${nexus_helm_url}/$BUILD_FILE
-                                '''
+                                //파일 다운로드
+                                sh """
+                                rm -rf *
+                                curl -u ${USERNAME}:${PASSWORD} -O ${nexus_helm_url}/${HELM_FILE}
+                                unzip ${HELM_FILE}
+                                """
+                            }
+
+                            echo "######## ${STAGE_NAME} Stage End.........."
+                            // Send success result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
+                        } catch(e) {
+                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
+                            // Send fail result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
+                            error("${e}")
+                        }
+                    }
+                }
+            }               
+
+            stage('Set K8s context PROD and DR') {
+                steps{
+                    script {
+                        try {
+                            echo "######## ${STAGE_NAME} Stage Start.........."
+
+                            //노드 설정에 영향 받지 않도록 해당 작업용으로 세팅 (DR, PRD 공용으로 사용하기 때문)
+                            //DR
+                            sh """
+                                export AZURE_CONFIG_DIR=./.azure
+
+                                mkdir -p ./.kube_dr
+                                cp -r ${VIT_KUBE_DR_CONFIG} ./.kube_dr/config
+                                export KUBECONFIG=./.kube_dr/config
+                                
+                                az aks get-credentials --resource-group ${VIT_AKS_DR_RG} --name $AKS_CLUSTER_NAME_DR || true
+                                kubelogin convert-kubeconfig -l msi - client-id ${VIT_MI_CLIENT_ID} --token-cache-dir ./.kube_dr/cache
+
+                                kubectl config use-context $AKS_CLUSTER_NAME_DR
+                                kubectl config get-contexts
+                            """
+                            //PRD
+                            sh """
+                                export AZURE_CONFIG_DIR=./.azure
+
+                                mkdir -p ./.kube_prd
+                                cp -r ${VIT_KUBE_PRD_CONFIG} ./.kube_prd/config
+                                export KUBECONFIG=./.kube_prd/config
+                                
+                                az aks get-credentials --resource-group ${VIT_AKS_PRD_RG} --name $AKS_CLUSTER_NAME || true
+                                kubelogin convert-kubeconfig -l msi - client-id ${VIT_MI_CLIENT_ID} --token-cache-dir ./.kube_prd/cache
+
+                                kubectl config use-context $AKS_CLUSTER_NAME
+                                kubectl config get-contexts
+                            """
+
+                            echo "######## ${STAGE_NAME} Stage End.........."
+                            // Send success result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
+                        } catch(e) {
+                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
+                            // Send fail result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
+                            error("${e}")
+                        }
+                    }
+                }
+            } 
+
+            stage('Deploy to DR AKS') {
+                steps{
+                    script {
+                        try {
+                            echo "######## ${STAGE_NAME} Stage Start.........."
+
+                            currentImage = sh(returnStdout: true, script: '''
+                            export KUBECONFIG=./.kube_dr/config
+                            kubectl get deploy $DEPLOYMENT -n $AKS_NAMESPACE_DR -o jsonpath="{.spec.template.spec.containers[0].image}" 2&gt;/dev/null || true
+                            ''').trim()
+
+                            echo "DR Current: $currentImage"
+                            echo "DR New: $IMAGE_URL"                        
+
+
+                            sh """
+                                export KUBECONFIG=./.kube_dr/config
+                                helm upgrade --install $HELM_RELEASE_NAME ./helm -n $AKS_NAMESPACE_DR --values ./helm/$HELM_VALUES_FILE_DR --set image.tag=$SELECTED_TAG --set image.repository=$ACR_URL/$DOCKER_IMAGE_NAME
+                            """
+                            
+                            if (currentImage.trim().equals(IMAGE_URL.trim())) {
+                                sh """
+                                    echo 'same image... need to restart'
+                                    export KUBECONFIG=./.kube_dr/config
+                                    kubectl rollout restart deploy $DEPLOYMENT -n $AKS_NAMESPACE_DR
+                                """    
+                            }
+
+                            timeout(time: 300, unit: 'SECONDS') {
+                                sh """
+                                export KUBECONFIG=./.kube_dr/config
+                                kubectl rollout status deploy $DEPLOYMENT -n $AKS_NAMESPACE_DR
+                                """  
                             }
 
                             echo "######## ${STAGE_NAME} Stage End.........."
@@ -364,13 +289,146 @@ pipeline {
                     }
                 }
             }
+
+
+            stage('Deploy to AKS') {
+                steps{
+                    script {
+                        try {
+                            echo "######## ${STAGE_NAME} Stage Start.........."
+
+                            currentImage = sh(returnStdout: true, script: '''
+                            export KUBECONFIG=./.kube_prd/config
+                            kubectl get deploy $DEPLOYMENT -n $AKS_NAMESPACE -o jsonpath="{.spec.template.spec.containers[0].image}" 2&gt;/dev/null || true
+                            ''').trim()
+
+                            echo "Current: $currentImage"
+                            echo "New: $IMAGE_URL"                        
+
+
+                            sh """
+                                export KUBECONFIG=./.kube_prd/config
+                                helm upgrade --install $HELM_RELEASE_NAME ./helm -n $AKS_NAMESPACE --values ./helm/$HELM_VALUES_FILE --set image.tag=$SELECTED_TAG --set image.repository=$ACR_URL/$DOCKER_IMAGE_NAME
+                            """
+                            
+                            if (currentImage.trim().equals(IMAGE_URL.trim())) {
+                                sh """
+                                    echo 'same image... need to restart'
+                                    export KUBECONFIG=./.kube_prd/config
+                                    kubectl rollout restart deploy $DEPLOYMENT -n $AKS_NAMESPACE
+                                """    
+                            }
+
+                            // timeout(time: 300, unit: 'SECONDS') {
+                            //     sh """
+                            //     export KUBECONFIG=./.kube_prd/config
+                            //     kubectl rollout status deploy $DEPLOYMENT -n $AKS_NAMESPACE
+                            //     """  
+                            // }
+
+                            echo "######## ${STAGE_NAME} Stage End.........."
+                            // Send success result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
+                        } catch(e) {
+                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
+                            // Send fail result to Jira
+                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
+                            error("${e}")
+                        }
+                    }
+                }
+            }
+
+            // stage('배포된 서비스의 정상 여부 확인') {
+            //     steps {
+            //         script {
+            //             try {
+            //                 timeout(time: env.DEPLOY_CHECK_MIN_WAIT.toInteger(), unit: 'MINUTES') {
+            //                     env.userInput = input(
+            //                         id: 'Proceed',
+            //                         message: '계속 진행하시겠습니까? 롤백하시겠습니까?',
+            //                         ok: 'Proceed',
+            //                         parameters: [choice(name: 'choice', choices: ['yes', 'rollback'], description: '완료 또는 롤백 진행')]
+            //                     )
+            //                     if (env.userInput == 'yes') {
+            //                         echo "User chose to proceed. Proceeding with deployment..."
+            //                     } else if (env.userInput == 'rollback') {
+            //                         echo "User chose to rollback deployment..."
+            //                     } else {
+            //                         error "User chose not to proceed. Aborting..."
+            //                     }
+            //                 }
+            //             } catch (Exception e) {
+            //                 echo "User not selected any value in a certain time. This pipeline work was closed."
+            //             }   
+            //         }
+            //     }
+            // }
+
+            // stage('확인 완료') {
+            //     when {
+            //         expression { return env.userInput == 'yes' }
+            //     }
+            //     steps {
+            //         sh "echo 확인 완료!!"
+            //     } 
+            // }
+
+            // stage('롤백 AKS &amp; DR') {
+            //     when {
+            //         expression { return env.userInput == 'rollback' }
+            //     }
+            //     steps{
+            //         script {
+            //             try {
+            //                 echo "######## ${STAGE_NAME} Stage Start.........."
+
+            //                 sh """
+            //                     echo "User chose not to proceed. Rolling back deployment..."
+            //                     export KUBECONFIG=./.kube_prd/config
+            //                     helm rollback $HELM_RELEASE_NAME -n $AKS_NAMESPACE 0
+            //                 """
+            //                 sh """
+            //                     echo "For DR....User chose not to proceed. Rolling back deployment...DR..."
+            //                     export KUBECONFIG=./.kube_dr/config
+            //                     helm rollback $HELM_RELEASE_NAME -n $AKS_NAMESPACE_DR 0
+            //                 """
+
+            //                 echo "######## ${STAGE_NAME} Stage End.........."
+            //                 // Send success result to Jira
+            //                 CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
+            //             } catch(e) {
+            //                 CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
+            //                 // Send fail result to Jira
+            //                 CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
+            //                 error("${e}")
+            //             }
+            //         }
+            //     }
+            // }
         }
-//    }
+
+        post {
+			success {
+                script {
+                    try {
+                        // Send success result to Jira
+                        CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
+                        String strIssueKey = CommonModule.GetIssueKey()
+                        build job : 'AUTO_MERGE_BRANCH_V2', parameters:[string(name:'JIRA_ISSUE_KEY', value:"${strIssueKey}"), string(name:'SOURCE_BRANCH', value:"production"), string(name:'PROJECT_KEY', value:"${system_name}"), string(name:'REPO_NAME', value:"${project_name}")]
+                    }
+                    catch(e) {
+                        // Prevent Job Fail
+                        CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "AUTO_MERGE_BRANCH job is fail")
+                    }
+                }
+			}
+
+			failure {
+                script {
+                    // Send fail result to Jira
+                    CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
+                }
+			}
+		}
 }
-</script>
-    <sandbox>true</sandbox>
-  </definition>
-  <triggers/>
-  <authToken>polarisoffice</authToken>
-  <disabled>false</disabled>
-</flow-definition>
