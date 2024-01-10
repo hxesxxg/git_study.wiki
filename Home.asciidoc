@@ -1,419 +1,316 @@
-//##########프로젝트 공통 상수##############
-// System-Project environment variable
-SYSTEM_NAME=PLUS
-PROJECT_NAME=admin
-GIT_CREDENTIAL=bitbucket_ATOMP2_Admin
+<?xml version="1.0" encoding="UTF-8"?>
 
-MVN_PATH=/app/maven/apache-maven-3.9.4
-// JAVA_PATH=/usr/lib/jvm/java-17-openjdk-17.0.9.0.9-1.el8_6.x86_64 // jdk 1.8 Version으로 수정 필요
-POM_PATH=./pom.xml
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
 
-// Docker variable
-DOCKERFILE_PATH=./Dockerfile
+    http://www.apache.org/licenses/LICENSE-2.0
 
-// Helm Value 설정 정보 저장 위치
-NEXUS_ARTIFACT=PLUS_ARTIFACT // Nexus Credential
-NEXUS_REPO_PATH=PLUS
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
 
-// Sonarqube
-SONARQUBE_BASE_URL=http://10.232.142.7:9000/dashboard?id=kr.co.aia.aiaplus // Sonarqube URL 받아야 함
-SONARQUBE_PLUGIN_VER=sonar-maven-plugin:3.9.1.2184
+<!--
+ | This is the configuration file for Maven. It can be specified at two levels:
+ |
+ |  1. User Level. This settings.xml file provides configuration for a single user,
+ |                 and is normally provided in ${user.home}/.m2/settings.xml.
+ |
+ |                 NOTE: This location can be overridden with the CLI option:
+ |
+ |                 -s /path/to/user/settings.xml
+ |
+ |  2. Global Level. This settings.xml file provides configuration for all Maven
+ |                 users on a machine (assuming they're all using the same Maven
+ |                 installation). It's normally provided in
+ |                 ${maven.conf}/settings.xml.
+ |
+ |                 NOTE: This location can be overridden with the CLI option:
+ |
+ |                 -gs /path/to/global/settings.xml
+ |
+ | The sections in this sample file are intended to give you a running start at
+ | getting the most out of your Maven installation. Where appropriate, the default
+ | values (values used when the setting is not specified) are provided.
+ |
+ |-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <!-- localRepository
+   | The path to the local repository maven will use to store artifacts.
+   |
+   | Default: ${user.home}/.m2/repository
+  <localRepository>/path/to/local/repo</localRepository>
+  -->
 
-// DR 환경 설정
-HELM_VALUES_FILE_DR=values.dr.yaml
-AKS_CLUSTER_NAME_DR=aks-kr02-krs-r-shared01
-AKS_NAMESPACE_DR=nsp-kr02-r-plus01
+  <!-- interactiveMode
+   | This will determine whether maven prompts you when it needs input. If set to false,
+   | maven will use a sensible default value, perhaps based on some other setting, for
+   | the parameter in question.
+   |
+   | Default: true
+  <interactiveMode>true</interactiveMode>
+  -->
 
-// Twistlock
-TWISTLOCK_ADDR=https://us-east1.cloud.twistlock.com/us-2-158255088
-TWISTLOCK_TOKEN=PLUS_TWISTLOCK_TOKEN
-TWISTLOCK_SECURE_LEVEL=critical
+  <!-- offline
+   | Determines whether maven should attempt to connect to the network when executing a build.
+   | This will have an effect on artifact downloads, artifact deployment, and others.
+   |
+   | Default: false
+  <offline>false</offline>
+  -->
 
-//##############배포 환경별 설정##############//
-// NODE_LABEL (ex : master, node01_msa_dev_uat)
-NODE_LABEL=master
+  <!-- pluginGroups
+   | This is a list of additional group identifiers that will be searched when resolving plugins by their prefix, i.e.
+   | when invoking a command line like "mvn prefix:goal". Maven will automatically add the group identifiers
+   | "org.apache.maven.plugins" and "org.codehaus.mojo" if these are not already contained in the list.
+   |-->
+  <pluginGroups>
+    <!-- pluginGroup
+     | Specifies a further group identifier to use for plugin lookup.
+    <pluginGroup>com.your.plugins</pluginGroup>
+    -->
+  </pluginGroups>
 
-// Bitbucket branch (ex : develop, uat, production)
-BRANCH=develop
+  <!-- TODO Since when can proxies be selected as depicted? -->
+  <!-- proxies
+   | This is a list of proxies which can be used on this machine to connect to the network.
+   | Unless otherwise specified (by system property or command-line switch), the first proxy
+   | specification in this list marked as active will be used.
+   |-->
+  <proxies>
+    <!-- proxy
+     | Specification for one proxy, to be used in connecting to the network.
+     |
+    <proxy>
+      <id>optional</id>
+      <active>true</active>
+      <protocol>http</protocol>
+      <username>proxyuser</username>
+      <password>proxypass</password>
+      <host>proxy.host.net</host>
+      <port>80</port>
+      <nonProxyHosts>local.net|some.host.com</nonProxyHosts>
+    </proxy>
+    -->
+  </proxies>
 
-// Helm Chart (ex : values.dev.yaml, values.uat.yaml, values.prd.yaml)
-HELM_VALUES_FILE=values.dev.yaml
+  <!-- servers
+   | This is a list of authentication profiles, keyed by the server-id used within the system.
+   | Authentication profiles can be used whenever maven must make a connection to a remote server.
+   |-->
+  <servers>
+    <!-- server
+     | Specifies the authentication information to use when connecting to a particular server, identified by
+     | a unique name within the system (referred to by the 'id' attribute below).
+     |
+     | NOTE: You should either specify username/password OR privateKey/passphrase, since these pairings are
+     |       used together.
+     |
+    <server>
+      <id>deploymentRepo</id>
+      <username>repouser</username>
+      <password>repopwd</password>
+    </server>
+    -->
 
-// AKS_CLUSTER_NAME (ex : aks-kr02-krc-d-shared01, aks-kr02-krc-u-shared01, aks-kr02-krc-p-shared01)
-AKS_CLUSTER_NAME=aks-kr02-krc-d-shared01
+    <!-- Another sample, using keys to authenticate.
+    <server>
+      <id>siteServer</id>
+      <privateKey>/path/to/private/key</privateKey>
+      <passphrase>optional; leave empty if not used.</passphrase>
+    </server>
+    -->
+    <server>
+      <id>nexus</id>
+      <username>vit_ext_aa</username>
+      <password>vit_ext_aa</password>
+    </server>
+    <server>
+      <id>nexus-snapshot</id>
+      <username>vit_ext_aa</username>
+      <password>vit_ext_aa</password>
+    </server>
 
-// AKS_NAMESPACE (ex : nsp-kr02-d-plus01, nsp-kr02-u-plus01, nsp-kr02-p-plus01)
-AKS_NAMESPACE=nsp-kr02-d-plus01
+  </servers>
 
-// ACR (Nonprod : acrkr02krcnshared01, Prod : acrkr02krcpshared01)
-ACR_NAME=acrkr02krcnshared01
+  <!-- mirrors
+   | This is a list of mirrors to be used in downloading artifacts from remote repositories.
+   |
+   | It works like this: a POM may declare a repository to use in resolving certain artifacts.
+   | However, this repository may have problems with heavy traffic at times, so people have mirrored
+   | it to several places.
+   |
+   | That repository definition will have a unique id, so we can create a mirror reference for that
+   | repository, to be used as an alternate download site. The mirror site will be the preferred
+   | server for that repository.
+   |-->
+  <mirrors>
+    <!-- mirror
+     | Specifies a repository mirror site to use instead of a given repository. The repository that
+     | this mirror serves has an ID that matches the mirrorOf element of this mirror. IDs are used
+     | for inheritance and direct lookup purposes, and must be unique across the set of mirrors.
+     |
+    <mirror>
+      <id>mirrorId</id>
+      <mirrorOf>repositoryId</mirrorOf>
+      <name>Human Readable Name for this Mirror.</name>
+      <url>http://my.repository.com/repo/path</url>
+    </mirror>
+     -->
+     <!--
+    <mirror>
+      <id>maven-default-http-blocker</id>
+      <mirrorOf>external:http:*</mirrorOf>
+      <name>Pseudo repository to mirror external repositories initially using HTTP.</name>
+      <url>http://0.0.0.0/</url>
+      <blocked>true</blocked>
+    </mirror>
+    -->
+    <mirror>
+        <id>nexus</id>
+        <mirrorOf>*</mirrorOf>
+        <name>Maven Repository Manager</name>
+        <url>http://10.232.30.5:8081/repository/maven-public/</url>
+    </mirror>
+  </mirrors>
 
-// Jenkins에 등록해 놓은 Docker Hub Credential 이름(dev, uat : PLUS_ACR_NONPROD, prod : PLUS_ACR_PROD)
-DOCKER_CREDENTIALS=PLUS_ACR_NONPROD
+  <!-- profiles
+   | This is a list of profiles which can be activated in a variety of ways, and which can modify
+   | the build process. Profiles provided in the settings.xml are intended to provide local machine-
+   | specific paths and repository locations which allow the build to work in the local environment.
+   |
+   | For example, if you have an integration testing plugin - like cactus - that needs to know where
+   | your Tomcat instance is installed, you can provide a variable here such that the variable is
+   | dereferenced during the build process to configure the cactus plugin.
+   |
+   | As noted above, profiles can be activated in a variety of ways. One way - the activeProfiles
+   | section of this document (settings.xml) - will be discussed later. Another way essentially
+   | relies on the detection of a property, either matching a particular value for the property,
+   | or merely testing its existence. Profiles can also be activated by JDK version prefix, where a
+   | value of '1.4' might activate a profile when the build is executed on a JDK version of '1.4.2_07'.
+   | Finally, the list of active profiles can be specified directly from the command line.
+   |
+   | NOTE: For profiles defined in the settings.xml, you are restricted to specifying only artifact
+   |       repositories, plugin repositories, and free-form properties to be used as configuration
+   |       variables for plugins in the POM.
+   |
+   |-->
+  <profiles>
+    <!-- profile
+     | Specifies a set of introductions to the build process, to be activated using one or more of the
+     | mechanisms described above. For inheritance purposes, and to activate profiles via <activatedProfiles/>
+     | or the command line, profiles have to have an ID that is unique.
+     |
+     | An encouraged best practice for profile identification is to use a consistent naming convention
+     | for profiles, such as 'env-dev', 'env-test', 'env-production', 'user-jdcasey', 'user-brett', etc.
+     | This will make it more intuitive to understand what the set of introduced profiles is attempting
+     | to accomplish, particularly when you only have a list of profile id's for debug.
+     |
+     | This profile example uses the JDK version to trigger activation, and provides a JDK-specific repo.
+    <profile>
+      <id>jdk-1.4</id>
 
+      <activation>
+        <jdk>1.4</jdk>
+      </activation>
 
-//[PLUS-contents DEV] Jenkins Script
-def CommonModule = null
+      <repositories>
+        <repository>
+          <id>jdk14</id>
+          <name>Repository for JDK 1.4 builds</name>
+          <url>http://www.myhost.com/maven/jdk14</url>
+          <layout>default</layout>
+          <snapshotPolicy>always</snapshotPolicy>
+        </repository>
+      </repositories>
+    </profile>
+    -->
 
-pipeline {
-    agent {
-        node {
-            label "$NODE_LABEL"     //DEV는 master에서 수행
-        }
-    }
+    <!--
+     | Here is another profile, activated by the property 'target-env' with a value of 'dev', which
+     | provides a specific path to the Tomcat instance. To use this, your plugin configuration might
+     | hypothetically look like:
+     |
+     | ...
+     | <plugin>
+     |   <groupId>org.myco.myplugins</groupId>
+     |   <artifactId>myplugin</artifactId>
+     |
+     |   <configuration>
+     |     <tomcatLocation>${tomcatPath}</tomcatLocation>
+     |   </configuration>
+     | </plugin>
+     | ...
+     |
+     | NOTE: If you just wanted to inject this configuration whenever someone set 'target-env' to
+     |       anything, you could just leave off the <value/> inside the activation-property.
+     |
+    <profile>
+      <id>env-dev</id>
 
-    environment {
-        // Common environment variable
-        git_id = "${GIT_CREDENTIAL}"
-        build_env = "${BUILDENV_DEV}"                                                   // Build Environment : e.g. BUILDENV_DEV, BUILDENV_UAT, BUILDENV_PROD
-        deploy_env = "${DEPLOYENV_DEV}"                                                 // Deployment Environment : e.g. DEPLOYENV_DEV, DEPLOYENV_UAT, DEPLOYENV_PROD
-        git_branch_tgt = "${BITBUCKET_TARGET_BRANCH}"
-        git_branch_src = "${BITBUCKET_SOURCE_BRANCH}"
-        git_event = "${BITBUCKET_X_EVENT}"
-        hook_payload = "${BITBUCKET_PAYLOAD}"                                           // Commenting out when using push trigger not using PR
+      <activation>
+        <property>
+          <name>target-env</name>
+          <value>dev</value>
+        </property>
+      </activation>
 
-        // Git environment variable
-        git_project_key = "${SYSTEM_NAME.toLowerCase()}"                                // Bitbucket Project Name
-        git_repo_name = "${PROJECT_NAME.toLowerCase()}"                                 // Bitbucket Repository Name
-        git_default_branch = "${BRANCH}"                                                // Git default branch : e.g. DEV: develop, UAT: uat, PROD: production
-        git_url = "${BITBUCKET_URL}"+"/scm/${git_project_key}/${git_repo_name}.git"     // Git URL, You will need to copy URL from bitbucket repository
+      <properties>
+        <tomcatPath>/path/to/tomcat/instance</tomcatPath>
+      </properties>
+    </profile>
+    -->
+    <profile>
+      <id>nexus</id>
+      <repositories>
+        <snapshotRepository>
+        <id>nexus-snapshot</id>
+        <url>https://10.232.30.5:8081/repository/maven-snapshots</url>
+       </snapshotRepository>
+        <repository>
+          <id>central</id>
+          <url>http://10.232.30.5:8081/repository/maven-public/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+    </profile>
+    <profile>
+	  <id>sonar</id>
+	  <activation>
+	    <activeByDefault>true</activeByDefault>
+	  </activation>
+	  <properties>
+	    <sonar.host.url>http://10.232.142.7:9000/</sonar.host.url>
+	  </properties>
+    </profile>
+  </profiles>
 
-        // Download environment variable
-		source_path = ""                                                            	// Source artifact path
-        source_artifact = ""                                                        	// Source artifact name
-        // target_artifact = ""                                                        	// Target artifact name
-        nexus_repository = "repository/${NEXUS_REPO_PATH}/artifact/${PROJECT_NAME}/"    // Nexus Download repository path		
-        nexus_helm_url = "${NEXUS_URL}repository/${NEXUS_REPO_PATH}/helm/${PROJECT_NAME}"  //UI에서 제공하는 frontend 저장소내에 helm을 관리
+  <!-- activeProfiles
+   | List of profiles that are active for all builds.
+   |
+  <activeProfiles>
+    <activeProfile>alwaysActiveProfile</activeProfile>
+    <activeProfile>anotherAlwaysActiveProfile</activeProfile>
+  </activeProfiles>
+  -->
+  <activeProfiles>
+    <activeProfile>nexus</activeProfile>
+  </activeProfiles>
 
-        // Project Custom variable
-        ACR_URL = "${ACR_NAME}.azurecr.io"  // ACR 이름으로 변경
-        DEPLOYMENT = "${PROJECT_NAME}"
-        DOCKER_IMAGE_NAME = "${git_project_key}/${git_repo_name}"
-        HELM_RELEASE_NAME = "${PROJECT_NAME}"
-    }
-    
-//    timestamps {
-        stages {
-            stage('Initialize') {
-                steps {
-                    script {
-                        echo "######## ${STAGE_NAME} Stage Start.........."
-                        CommonModule = load "${PIPELINE_COMMON_MODULE}"
-                        if (CommonModule != null) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_INFO, "Loading Common Modules")
-                            try {
-                                // Set Jira issue key if needed
-                                CommonModule.SetIssueKey()
-                                CommonModule.JiraREST_Send_SetResultInProgress("${build_env}")
-
-                                // checkout source on local
-                                CommonModule.CheckoutBranch()
-
-                                // checkout latest merge commit
-                                sh 'git checkout -f ${BRANCH}'
-                            } catch(e) {
-                                CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "Initialize stage is fail")
-                                // Send fail result to Jira
-                                CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                                error("${e}")
-                            }
-                        } else {
-                            error("Fail to load CommonModule!!!")
-                        }
-                        echo "######## ${STAGE_NAME} Stage End.........."
-                    }
-                }
-            }
-
-            stage('Build') {
-                when {
-                    allOf {
-                        expression {
-                            boolean bCheckBranch = false
-                            if(CommonModule != null) {
-                                bCheckBranch = CommonModule.GetBranch() ==~ /^develop/
-                            }
-                            return bCheckBranch
-                        }
-                    }
-                }
-                steps {
-                    script{
-                        try{
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            configFileProvider([configFile(fileId: 'plus-maven-setting', variable: 'MAVEN_GLOBAL_SETTINGS')]) {
-                                sh '''
-                                    export JAVA_HOME=${JAVA_PATH}
-                                    export PATH=$JAVA_HOME/bin:$PATH
-                                    echo "JDK VERSION ============================="
-                                    java -version
-                                    ${MVN_PATH}/bin/mvn -f ${POM_PATH} clean package -gs ${MAVEN_GLOBAL_SETTINGS}
-                                '''
-                            }
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        }catch(e){
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }                    
-                }
-            }
-            
-            stage('Static Analysis') {
-                steps {
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            // Run SonarQube on a Unix agent.
-                            configFileProvider([configFile(fileId: 'plus-maven-setting', variable: 'MAVEN_GLOBAL_SETTINGS')]) {
-                                withSonarQubeEnv('SonarQube-DEV') {
-                                    sh '''
-                                        export JAVA_HOME=${JAVA_PATH}
-                                        export PATH=$JAVA_HOME/bin:$PATH
-                                        ${MVN_PATH}/bin/mvn -s $MAVEN_GLOBAL_SETTINGS org.sonarsource.scanner.maven:$SONARQUBE_PLUGIN_VER:sonar
-    		                        '''
-                                }
-                            }
-    		                timeout(time: 1, unit: 'HOURS') {
-    		                    def qg = waitForQualityGate()
-                                def SONARQUBE_URL = "$SONARQUBE_BASE_URL:$PROJECT_NAME"
-    
-    		                    if (qg.status == 'OK') {
-    		                        //echo "[SonarQube] Quality Gate status is Passed"
-    		                        // JiraREST_SendResult2("PASS", SONARQUBE_URL)
-    		                    }
-    		                    else {
-    		                        //echo "[SonarQube] Quality Gate status is Failed"
-    		                        // JiraREST_SendResult2("FAIL", SONARQUBE_URL)
-    		                    }
-    		                }
-                            // Send success result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        }
-                        catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }            
-        
-            stage('ACR Login'){
-                steps{
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-                            withCredentials([usernamePassword(credentialsId: 'PLUS_ACR_NONPROD', passwordVariable: 'DOCKERHUB_CREDENTIALS_PSW', usernameVariable: 'DOCKERHUB_CREDENTIALS_USR')]) {
-                                sh 'cp -r ${PLUS_ACR_NPRD_CONFIG} ./.docker_config_nprd'
-                                sh 'echo $DOCKERHUB_CREDENTIALS_PSW | docker --config ./.docker_config_nprd login $ACR_URL -u $DOCKERHUB_CREDENTIALS_USR --password-stdin' // ACR 로그인
-                            }
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-                // steps {
-                //     withCredentials([string(credentialsId: DOCKER_CREDENTIALS, variable: 'TOKEN')]) {
-                //         sh 'echo $TOKEN | docker login $ACR_URL -u $DOCKER_USERNAME --password-stdin' // ACR 로그인
-                //     }
-                // }
-            }
-
-            stage('Build Docker Image for DEV') {
-                steps {
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-                            // 현재 날짜와 빌드 번호 가져오기
-                            def currentDate = new Date().format('yyMMdd.HHmmss')
-                            //def buildNumber = currentBuild.getNumber()
-
-                            // Docker 이미지 빌드 및 태깅
-                            env.IMAGE_TAG  = "$BRANCH-$currentDate"
-                            if (CommonModule.GetIssueKey().isEmpty()==false) {
-                                IMAGE_TAG = IMAGE_TAG + "-" + CommonModule.GetIssueKey()
-                            }
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_INFO, CommonModule.GetIssueKey())
-                            
-                            env.IMAGE_URL = "$ACR_URL/$DOCKER_IMAGE_NAME:$IMAGE_TAG"
-
-                            sh '''
-                            export DOCKER_CONFIG=./.docker_config_nprd
-                            docker build -t $IMAGE_URL -f ${DOCKERFILE_PATH} .
-                            '''
-                            
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-
-            stage('Push to ACR') {
-                steps {
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-                            
-                            // Azure CLI를 통해 ACR에 Docker 이미지 푸시
-                            // sh "az acr login --name $ACR_NAME -u $DOCKERHUB_CREDENTIALS_USR -p $DOCKERHUB_CREDENTIALS_PSW"
-
-                            sh '''
-                               export DOCKER_CONFIG=./.docker_config_nprd
-                               docker push $IMAGE_URL
-                            '''
-                            echo "Doker Image Name and Tag ============================="
-                            echo "    $IMAGE_URL"
-
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-
-            stage('Twistlock Image Scan') {
-                steps {
-                    script {
-                        env.TWISTLOCK_RESULT_FILENAME = "$git_repo_name-$IMAGE_TAG"+".json"
-                        env.nexus_result_path = "repository/${NEXUS_REPO_PATH}/twistlock_result/${PROJECT_NAME}/"  //빌드된 파일을 공통모듈을 사용해서 artifact 로 저장하기 위해 사용
-                        echo "twistlock_result_filename = $twistlock_result_filename"
-                        echo "nexus_result_path = $nexus_result_path"
-
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            azureKeyVault(credentialID: 'MI-CICD-NONPROD', secrets: [[envVariable: 'TWID', name: 'prisma-ci-user-acckey-id', secretType: 'Secret'], [envVariable: 'TWPW', name: 'prisma-ci-user-acckey-pw', secretType: 'Secret']]) {
-                              sh '''
-                                twistcli images scan --address $TWISTLOCK_ADDR -u $TWID -p $TWPW  $IMAGE_URL --output-file $TWISTLOCK_RESULT_FILENAME 
-                              '''   
-                            } 
-                        }    
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            sh '''
-                            echo 'COMPLIANCE_SCAN_PASSED:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].complianceScanPassed')
-                            echo 'VULNERABILITY_SCAN_PASSED:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].vulnerabilityScanPassed')
-                            echo 'VULNERLIST:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].vulnerabilities[]' | jq 'select(.severity == \"'\"${TWISTLOCK_SECURE_LEVEL}\"'\") | {id, severity, description, link, fixDate}' | sed -e ':a' -e 'N' -e '$!ba' -e 's/\\n//g')
-                            echo 'COMPLIANCELIST:' $(cat ${TWISTLOCK_RESULT_FILENAME} | jq -r '.results[].compliances[]' | jq 'select(.severity == \"'\"${TWISTLOCK_SECURE_LEVEL}\"'\") | {id, severity, description, title}'| sed -e ':a' -e 'N' -e '$!ba' -e 's/\\n//g')
-                            '''
-                            try {    
-                                CommonModule.UploadArtifact("./", "${nexus_result_path}", "${TWISTLOCK_RESULT_FILENAME}", "${TWISTLOCK_RESULT_FILENAME}", "")
-                                // Send success result to Jira
-                                CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
-                            }    
-                            catch(e) {
-                                CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "Twistlock scan stage is fail")
-                                // Send fail result to Jira
-                                CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
-                                error("${e}")
-                            } 
-                        }    
-                    }
-
-                }
-            }
-
-
-            stage('Set K8s context') {
-                steps {
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            //노드 설정에 영향 받지 않도록 해당 작업용으로 세팅 (DEV, UAT 공용으로 사용하기 때문)
-                            sh """
-                                cp -r ${PLUS_MI_AZ_CONFIG} ./.azure
-                                export AZURE_CONFIG_DIR=./.azure
-                                az login --identity --username ${PLUS_MI_OBJECT_ID}
-                                
-                                mkdir -p ./.kube
-                                cp -r ${PLUS_KUBE_DEV_CONFIG} ./.kube/config
-                                export KUBECONFIG=./.kube/config
-                                
-                                az aks get-credentials --resource-group ${PLUS_AKS_DEV_RG} --name $AKS_CLUSTER_NAME || true
-                                kubelogin convert-kubeconfig -l msi - client-id ${PLUS_MI_CLIENT_ID} --token-cache-dir ./.kube/cache
-                                
-                                kubectl config use-context ${AKS_CLUSTER_NAME}
-                                kubectl config get-contexts
-                            """
-
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${build_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }    
-            } 
-            
-            stage('Deploy to AKS') {
-                steps {
-                    script {
-                        try {
-                            echo "######## ${STAGE_NAME} Stage Start.........."
-
-                            def currentImage = sh returnStdout: true, script: '''
-                            export KUBECONFIG=./.kube/config
-                            kubectl get deploy $DEPLOYMENT -n $AKS_NAMESPACE -o jsonpath="{.spec.template.spec.containers[0].image}" || true
-                            '''
-                            echo "Current: $currentImage"
-                            echo "New: $IMAGE_URL"
-                            
-                            sh """
-                                export KUBECONFIG=./.kube/config
-                                helm upgrade --install $HELM_RELEASE_NAME ./helm -n $AKS_NAMESPACE --values ./helm/$HELM_VALUES_FILE --set image.tag=$IMAGE_TAG
-                            """
-                            if (currentImage.trim().equals(IMAGE_URL.trim())) {
-                                sh """
-                                    echo 'same image... need to restart'
-                                    export KUBECONFIG=./.kube/config
-                                    kubectl rollout restart deploy $DEPLOYMENT -n $AKS_NAMESPACE
-                                """    
-                            }
-
-                            timeout(time: 300, unit: 'SECONDS') {
-                                sh """
-                                export KUBECONFIG=./.kube/config
-                                kubectl rollout status deploy $DEPLOYMENT -n $AKS_NAMESPACE
-                                """  
-                            }
-
-                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_SUCCESS}")
-                            echo "######## ${STAGE_NAME} Stage End.........."
-                        } catch(e) {
-                            CommonModule.LogJ(CommonModule.LOG_TYPE_ERROR, "${STAGE_NAME} stage is fail")
-                            // Send fail result to Jira
-                            CommonModule.JiraREST_SendResult("${deploy_env}", "${JOB_RESULT_FAIL}")
-                            error("${e}")
-                        }
-                    }
-                }
-            }
-        }
-//    }
-}
+</settings>
