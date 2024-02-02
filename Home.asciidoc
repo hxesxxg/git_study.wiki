@@ -1,11 +1,1 @@
-[INFO] Running com.aia.plusauth.work.comm.controller.CmMessageControllerTest
-################################# SampleNlApiControllerTest
-################## [테스트] CmMessage ################
-[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.017 s <<< FAILURE! - in com.aia.plusauth.work.comm.controller.CmMessageControllerTest
-[ERROR] sampleGetMethodValidationWithModel_TEST_1  Time elapsed: 0.016 s  <<< ERROR!
-java.lang.NullPointerException
-	at com.aia.plusauth.work.comm.controller.CmMessageControllerTest.sampleGetMethodValidationWithModel_TEST_1(CmMessageControllerTest.java:71)
-
-[INFO] Running com.aia.plusauth.work.auth.controller.AuthControllerTest
-################################# SampleNlApiControllerTest
-2024-02-02 17:16:26,436 main ERROR Unable to create file /temp/LOG/sample/sample-api.log java.io.IOException: Could not create directory /temp/LOG/sample
+1
