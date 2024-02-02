@@ -1,1 +1,82 @@
-1
+package com.aia.plusauth.work.comm.controller;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.charset.Charset;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.client.AutoConfigureWebClient;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import com.aia.core.constant.BaseResponseCode;
+import com.aia.plusauth.global.config.EnableAiakMockMvc;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/**
+ * @WebMvcTest
+ * - JPA 기능은 동작하지 않는다.
+ * - 여러 스프링 테스트 어노테이션 중, Web(Spring MVC)에만 집중할 수 있는 어노테이션
+ * - @Controller, @ControllerAdvice 사용 가능
+ * - 단, @Service, @Repository등은 사용할 수 없다.
+ * */
+@AutoConfigureWebClient
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+// @WebMvcTest(value = { CmMessageController.class })
+@EnableAiakMockMvc
+class CmMessageControllerTest {
+	
+	@Autowired
+	private MockMvc mockMvc;
+	
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	/** 주의: application.yml 에 context-path 를 지정했다면 제외해야 함.  
+	 *        즉, Controller에 정의된 URL과 동일하게 사용해야 404를 피할 수 있음. */
+	// private static final String BASE_URL = "/v1";
+	private static final String BASE_URL = "";
+	
+	
+	private final String testMethodName01 = "[테스트] CmMessage";
+	
+	
+
+	@BeforeAll
+	static void setUpBeforeClass() throws Exception {
+		System.out.println("################################# SampleNlApiControllerTest");
+	}
+
+	@BeforeEach
+	void setUp() throws Exception {
+	}
+
+	//	@Disabled
+	@Test
+	@Order(1)
+	@DisplayName(testMethodName01)
+	void sampleGetMethodValidationWithModel_TEST_1() throws Exception {
+		System.out.println(String.format("################## %s ################", testMethodName01));
+		
+	    MvcResult result = mockMvc.perform(get(BASE_URL + "/cmMessageTest/test") //MockMvc를 통해 url로 Get 요청
+			        )
+	    		    .andExpect(status().isOk())
+				    .andExpect(jsonPath("$.httpStatus").value(String.valueOf(HttpStatus.CREATED.value())))
+				    .andExpect(jsonPath("$.responseMessage").value(BaseResponseCode.SK00000.msg())) //성공
+			        .andReturn();
+
+		
+		String response = result.getResponse().getContentAsString(Charset.forName("UTF-8"));
+		System.out.println("#### GET_2 Test result - response::" + response);
+	}
+}
