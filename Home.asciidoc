@@ -1,1 +1,96 @@
-1
+package com.aia.insucore.global.config;
+
+import javax.sql.DataSource;
+
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionFactoryBean;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+import com.aia.insucore.global.annotaion.MapperSvc;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
+import lombok.RequiredArgsConstructor;
+
+/**
+ * 
+ * @pakageName   : com.aia.insucore.global.config
+ * @FileName     : DataBaseDb2SvcDbConfig.java
+ * @author       : E134492
+ * @Date         : 2023. 11. 24.
+ * @description  : MYAIA OLAS 연결   
+ * ===================================================================
+ * DATE              AUHTOR                NOTE
+ * ----------        --------------------- ---------------------------
+ * 2023. 11. 24.     E134492               최초 생성
+ */
+@Configuration
+@MapperScan(basePackages = {"com.aia.insucore.**.mapper"}, 
+            annotationClass = MapperSvc.class, sqlSessionTemplateRef = "svcDb2SqlSessionTemplate")
+@RequiredArgsConstructor
+@EnableTransactionManagement
+public class DataBaseDb2SvcDbConfig {
+	
+	private final ApplicationContext applicationContext;
+	
+	@Bean
+	@ConfigurationProperties(prefix = "spring.datasource.hikari-svc-db2")
+	HikariConfig hikariSvcDb2Config() {
+		HikariConfig hikariConf = new HikariConfig();
+//		hikariConf.addDataSourceProperty("cachePrepStmts", "true");   //default:true(cache 활성)
+//		hikariConf.addDataSourceProperty("prepStmtCacheSize", "250"); //default:25(connection별 cache할 statement 수. 권장:250~500 )
+//		hikariConf.addDataSourceProperty("prepStmtCacheSqlLimit", "2048"); //default:256(Driver가 cache할 SQL문의 최대 길이. 권장:2048)
+		/* hikariConf.setDriverClassName("com.ibm.as400.access.AS400JDBCDriver");
+		
+		hikariConf.setUsername("ECYBERSVC");
+		hikariConf.setPassword("fdg#d2xgxc"); */
+		// hikariConf.setDataSourceClassName("com.ibm.as400.access.AS400JDBCDataSource");
+		// hikariConf.setDriverClassName("com.ibm.as400.access.AS400JDBCDriver");
+		// hikariConf.setJdbcUrl("jdbc:as400://XAID2SVR;");
+		// hikariConf.setUsername("ECYBERSVC");
+		// hikariConf.setPassword("fdg#d2xgxc");
+		hikariConf.setMaximumPoolSize(10);  //default:10ea
+		hikariConf.setMaxLifetime(1800000); //default:30min(connection최대 유지 시간)
+		hikariConf.setConnectionTestQuery("select 1 from sysibm.sysdummy1");
+		
+		return hikariConf;
+	}
+	
+	@Bean(name = "svcDb2DataSource")
+	public DataSource dataSourceOlasDb2() {
+		// return new HikariDataSource(hikariPostgreConfig());
+		// Don't load during Springboot start! After load this to get connection when Actual Request comes in and need it. 
+		return new LazyConnectionDataSourceProxy(new HikariDataSource(hikariSvcDb2Config()));
+	}
+	
+	@Bean(name = "svcDb2SqlSessionFactory")
+	public SqlSessionFactory oracleSqlSessionFactory(@Qualifier("svcDb2DataSource") DataSource dataSource) throws Exception {
+		SqlSessionFactoryBean ssFactoryBean = new SqlSessionFactoryBean();
+		ssFactoryBean.setDataSource(dataSource);
+		ssFactoryBean.setConfigLocation(applicationContext.getResource("classpath:sqlmap/config/mybatis-config.xml"));
+		ssFactoryBean.setMapperLocations(applicationContext.getResources("classpath:sqlmap/mappers/**/*_Svc_SQL.xml"));
+		return ssFactoryBean.getObject();
+	}
+	
+	
+	@Bean(name = "svcDb2SqlSessionTemplate")
+	public SqlSessionTemplate oracleSqlSessionTemplate(@Qualifier("svcDb2SqlSessionFactory") SqlSessionFactory sqlSessionFactory) {
+		return new SqlSessionTemplate(sqlSessionFactory);
+	}
+	
+	
+	@Bean(name="vulDb2TxManager")
+	public DataSourceTransactionManager transactionManager(@Qualifier("svcDb2DataSource") DataSource dataSource) {
+	    return new DataSourceTransactionManager(dataSource);
+	}
+	
+}
