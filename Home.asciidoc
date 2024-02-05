@@ -1,12 +1,6 @@
-import com.penta.scpdb.*;
-public static void main(String[] args)   
-       {    
-         try {      
-              String strInputPlain = "홍길동-1234567";      
-              String strEnc = "";      
-              String strDec = "";      
-              int ret;
-              ScpDbAgent agt = new ScpDbAgent();
-              strEnc = agt.ScpEncb64( iniFilePath, "SCPKID13", strInputPlain );
-             }
-          }
+MyApp.java:12: error: cannot find symbol
+            strEnc = agt.ScpEncb64(iniFilePath, "SCPKID13", strInputPlain);
+                        ^
+  symbol:   method ScpEncb64(String,String,String)
+  location: variable agt of type ScpDbAgent
+1 error
