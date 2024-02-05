@@ -1,1 +1,82 @@
-1
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="info" monitorInterval="30">
+	<Properties>
+		<Property name="LOG_DIR">/temp/LOG/plus_auth</Property>
+		<Property name="LOG_FILE_NAME">plus_auth</Property>
+		<Property name="LOG_FORMAT">%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight{%-5level} [%X{glTxId}][%style{%t}{bright,blue}]%style{%C{1.}}{bright,green}:@%L %msg%n%throwable</Property>
+		<!-- <Property name="LOG_FORMAT">%style{%d{yyyy-MM-dd HH:mm:ss,SSS}}{white} %highlight{%-5level }[%style{%t}{bright,blue}] %style{%C{1.}}{bright,yellow}: %msg%n%throwable</Property> -->
+		<!-- <Property name="LOG_FORMAT">%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight{%-5level }[%style{%t}{bright,blue}] %style{%C{1.}}{bright,yellow}:@%L %msg%n%throwable</Property> -->
+	</Properties>
+
+	<Appenders>
+		<Console name="LogConsole" target="SYSTEM_OUT" follow="true">
+			<PatternLayout pattern="${LOG_FORMAT}" />
+		</Console>
+		<Console name="LogConsole-4jdbc" target="SYSTEM_OUT" follow="true">
+			<PatternLayout pattern="%d{HH:mm:ss.SSS} [%t] %level - %m%n%ex%n"/>
+		</Console>
+		
+        <RollingFile name="LogToFile" fileName="${LOG_DIR}/${LOG_FILE_NAME}.log"
+                     filePattern="${LOG_DIR}/${LOG_FILE_NAME}_%d{yyyy-MM-dd}_%i.log">
+            <PatternLayout pattern="${LOG_FORMAT}" />
+            <Policies> <!-- 아래와 같이 2개가 적용된 경우 우선 만족되는 Policy가 적용된다. -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true" />
+                <SizeBasedTriggeringPolicy size="100MB" />
+            </Policies>
+            <DefaultRolloverStrategy max="10">
+                <Delete basePath="${LOG_DIR}" maxDepth="1">
+                	<IfFileName glob= "${LOG_FILE_NAME}.*">
+                	    <!-- <IfAccumulatedFileSize exceeds="1KB"/> -->
+	                    <IfAccumulatedFileCount exceeds="15"/>
+                	</IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+	</Appenders>
+
+
+	<Loggers>
+		<!-- ALL < DEBUG < INFO < WARN < ERROR < FATAL < OFF -->
+		<Root level="debug">
+			<AppenderRef ref="LogConsole" />
+			<AppenderRef ref="LogToFile" />
+		</Root>
+		
+		<logger name="com.aia.plusauth" level="debug" additivity="false">
+			<AppenderRef ref="LogConsole" />
+			<AppenderRef ref="LogToFile" />
+		</logger>		
+		
+		<!-- hikari connection pool log -->
+		<logger name="com.zaxxer.hikari" level="error" />
+        
+        <logger name="com.zaxxer.hikari.HikariConfig" level="error" />
+        
+        <logger name="com.zaxxer.hikari.pool.PoolBase" level="error" />
+        <logger name="com.zaxxer.hikari.pool.HikariPool" level="error" />
+        
+        
+		<logger name="org.h2.util" level="error" additivity="false" />
+		<logger name="net.sf.log4jdbc" level="error" additivity="false" />
+		
+		<!-- 스프링 프레임워크에서 찍는건 level을 info로 설정 -->
+		<logger name="org.springframework" level="error" additivity="false">
+			<AppenderRef ref="LogConsole" />
+			<AppenderRef ref="LogToFile" />
+		</logger>
+		<!-- 
+		<logger name="org.springframework.web" level="debug" additivity="false">
+			<AppenderRef ref="LogConsole" />
+		</logger>
+		 -->
+		 
+		<!-- log4jdbc 설정 :: local 환경만 적용! -->
+		<logger name="log4jdbc.log4j2" level="debug" additivity="false">
+	    	<MarkerFilter marker="LOG4JDBC_JDBC" onMatch="DENY" onMismatch="NEUTRAL"/>
+	    	<appender-ref ref="LogConsole-4jdbc"/>
+	    </logger>
+
+	</Loggers>
+
+	
+</Configuration>
