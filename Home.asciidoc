@@ -1,5 +1,4 @@
-{
-  "name": "AppIron Inspect Server 01",
-  "inspectServerOptions" : { "host" : "${POD_IP}", "port" : 9200, "timeout" : 5 },
-  "eventBusOptions": { "host" : "${POD_IP}", "port" : 39200, "connectTimeout" : 5000 },
-  "timeout": 5,
+service:
+  type: ClusterIP
+  port: 9100
+  targetPort: 9100
