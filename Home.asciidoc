@@ -1,4 +1,1 @@
-service:
-  type: ClusterIP
-  port: 9100
-  targetPort: 9100
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'messageConfig': Injection of autowired dependencies failed; nested exception is java.lang.IllegalArgumentException: Could not resolve placeholder 'appironexpress.back-end.locale' in value "${appironexpress.back-end.locale}"
