@@ -1,1 +1,26 @@
-1
+FROM acrkr02krcnshared01.azurecr.io/platform/openjdk:17-standard
+
+USER root
+RUN echo Asia/Seoul > /etc/timezone && cp /usr/share/zoneinfo/Asia/Seoul /etc/localtime
+
+RUN mkdir -p /opt/appiron/manager/logs
+RUN mkdir -p /opt/appiron/inspect/logs
+
+RUN chown -R appuser:appuser /opt/appiron/manager/logs
+RUN chown -R appuser:appuser /opt/appiron/inspect/logs
+
+USER appuser
+
+COPY --chown=appuser:appuser manager /opt/appiron/manager
+COPY --chown=appuser:appuser inspect /opt/appiron/inspect
+
+#ENV POD_IP $(cat /etc/hosts | grep -Eo '10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}')
+
+RUN echo '#!/bin/sh' > /opt/appiron/manager/stop.sh \
+    && echo 'OUTPUT=$(cat /etc/hosts | grep -Eo '\''10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'\'')' >> /opt/appiron/manager/stop.sh \
+    && echo 'export POD_IP=$OUTPUT' >> /opt/appiron/manager/stop.sh \
+    && chmod +x /opt/appiron/manager/stop.sh \
+    && /opt/appiron/manager/stop.sh
+
+#ENTRYPOINT java -jar /opt/appiron/manager/appironexpress-manager-1.1.7.jar & java -jar /opt/appiron/inspect/appironexpress-inspect-1.1.5.jar
+ENTRYPOINT tail -f /dev/null
