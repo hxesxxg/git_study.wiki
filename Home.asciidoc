@@ -1,14 +1,7 @@
-# hazelcast
-vertx.hazelcast.config=./config/cluster.xml
-vertx.hazelcast.host=${POD_IP}
-vertx.eventBus.port=39100
-vertx.deploy.disable=false
-vertx.filecache.disable=true
-
-# locale (ko/en)
-appironexpress.back-end.locale=ko
-
-# file upload
-spring.servlet.multipart.max-file-size=1024MB
-spring.servlet.multipart.max-request-size=1024MB
-appironexpress.storage=./upload
+  protected File getHomeDirectory() {
+    try {
+      return new File(getPropertyWithDefault("loader.home", "${user.dir}"));
+    } catch (Exception ex) {
+      throw new IllegalStateException(ex);
+    } 
+  }
