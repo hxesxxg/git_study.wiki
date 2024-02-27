@@ -1,1 +1,5 @@
-1
+{
+  "httpStatus": "550",
+  "responseCode": "50001",
+  "responseMessage": "I/O error on GET request for &quot;https://insucore-dev.aiaazure.biz/v1/api/insuComm/getUserInfoID&quot;: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target"
+}
