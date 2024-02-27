@@ -1,6 +1,15 @@
-curl: (60) SSL certificate problem: unable to get local issuer certificate
-More details here: https://curl.haxx.se/docs/sslcerts.html
-
-curl failed to verify the legitimacy of the server and therefore could not
-establish a secure connection to it. To learn more about this situation and
-how to fix it, please visit the web page mentioned above.
+CONNECTED(00000003)
+depth=0 C = KR, ST = Jung-gu, L = AIA TOWER, O = "AIA Life Insurance Co., Ltd.", OU = Technology, CN = insucore-dev.aiaazure.biz, emailAddress = KR.CertSupport@aia.com
+verify error:num=20:unable to get local issuer certificate
+verify return:1
+depth=0 C = KR, ST = Jung-gu, L = AIA TOWER, O = "AIA Life Insurance Co., Ltd.", OU = Technology, CN = insucore-dev.aiaazure.biz, emailAddress = KR.CertSupport@aia.com
+verify error:num=21:unable to verify the first certificate
+verify return:1
+depth=0 C = KR, ST = Jung-gu, L = AIA TOWER, O = "AIA Life Insurance Co., Ltd.", OU = Technology, CN = insucore-dev.aiaazure.biz, emailAddress = KR.CertSupport@aia.com
+verify return:1
+---
+Certificate chain
+ 0 s:C = KR, ST = Jung-gu, L = AIA TOWER, O = "AIA Life Insurance Co., Ltd.", OU = Technology, CN = insucore-dev.aiaazure.biz, emailAddress = KR.CertSupport@aia.com
+   i:DC = BIZ, DC = AIA, CN = AIA-GODCWPWICA010-CA
+   a:PKEY: rsaEncryption, 2048 (bit); sigalg: RSA-SHA256
+   v:NotBefore: Jan 17 04:31:03 2024 GMT; NotAfter: Jun 18 07:15:10 2025 GMT
