@@ -1,5 +1,6 @@
-{
-  "httpStatus": "550",
-  "responseCode": "50001",
-  "responseMessage": "I/O error on GET request for &quot;https://insucore-dev.aiaazure.biz/v1/api/insuComm/getUserInfoID&quot;: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target"
-}
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+More details here: https://curl.haxx.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
