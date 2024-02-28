@@ -1,1 +1,11 @@
-1
+public final class CertificateClient
+
+CertificateClient certificateClient = new CertificateClientBuilder()
+    .vaultUrl("https://kv-kr02-krc-d-plus-vlt01.vault.azure.net/")
+    .credential(new DefaultAzureCredentialBuilder().build())
+    .buildClient();
+	
+KeyVaultCertificateWithPolicy certificate = certificateClient.getCertificate("AIAPLUS-DEV-CERTIFICATE");
+
+System.out.printf("Received certificate with name \"%s\", version %s and secret id %s%n",
+    certificate.getProperties().getName(), certificate.getProperties().getVersion(), certificate.getSecretId());
