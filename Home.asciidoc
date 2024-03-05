@@ -1,11 +1,1 @@
-public final class CertificateClient
-
-CertificateClient certificateClient = new CertificateClientBuilder()
-    .vaultUrl("https://kv-kr02-krc-d-plus-vlt01.vault.azure.net/")
-    .credential(new DefaultAzureCredentialBuilder().build())
-    .buildClient();
-	
-KeyVaultCertificateWithPolicy certificate = certificateClient.getCertificate("AIAPLUS-DEV-CERTIFICATE");
-
-System.out.printf("Received certificate with name \"%s\", version %s and secret id %s%n",
-    certificate.getProperties().getName(), certificate.getProperties().getVersion(), certificate.getSecretId());
+create Pod app-iron-hazelcast-mancenter-0 in StatefulSet app-iron-hazelcast-mancenter failed error: admission webhook "validation.gatekeeper.sh" denied the request: [azurepolicy-k8sazurev2containerallowedimag-8c3b806f287c0b1ef384] Container image hazelcast/management-center:4.2021.12-1 for container app-iron-hazelcast-mancenter has not been allowed.
