@@ -1,3 +1,10 @@
-          command: ["/bin/sh", "-c"]
-          args:
-            - "sed -i "s/APPIRON_DOCKER_IP/${POD_IP}/g" /opt/appuser/config/cluster.xml && sed -i "s/APPIRON_DOCKER_IP/${POD_IP}/g" /opt/appuser/config/application.properties"
+{
+  "name": "AppIron Inspect Server 01",
+  "inspectServerOptions" : { "host" : "10.206.81.226", "port" : 9200, "timeout" : 5 },
+  "eventBusOptions": { "host" : "10.206.81.226", "port" : 39200, "connectTimeout" : 5000 },
+  "timeout": 5,
+  "authTokenValidSeconds": 60,
+  "normalLogging": false,
+  "webSocket" : true,
+  "secureSocket": true
+}
