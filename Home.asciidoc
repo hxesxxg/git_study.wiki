@@ -1,1 +1,20 @@
-create Pod app-iron-hazelcast-mancenter-0 in StatefulSet app-iron-hazelcast-mancenter failed error: admission webhook "validation.gatekeeper.sh" denied the request: [azurepolicy-k8sazurev2containerallowedimag-8c3b806f287c0b1ef384] Container image hazelcast/management-center:4.2021.12-1 for container app-iron-hazelcast-mancenter has not been allowed.
+service:
+  type: ClusterIP
+  - name: manager
+    port: 9100
+    targetPort: 9100
+  - name: eventbus1
+    port: 39100
+    targetPort: 39100
+  - name: eventbus2
+    port: 39200
+    targetPort: 39200
+  - name: hz-port-1
+    port: 5701
+    targetPort: 5701
+  - name: hz-port-2
+    port: 5702
+    targetPort: 5702
+  - name: hz-port-3
+    port: 5703
+    targetPort: 5703
