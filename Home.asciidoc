@@ -1,10 +1,1 @@
-{
-  "name": "AppIron Inspect Server 01",
-  "inspectServerOptions" : { "host" : "10.206.81.226", "port" : 9200, "timeout" : 5 },
-  "eventBusOptions": { "host" : "10.206.81.226", "port" : 39200, "connectTimeout" : 5000 },
-  "timeout": 5,
-  "authTokenValidSeconds": 60,
-  "normalLogging": false,
-  "webSocket" : true,
-  "secureSocket": true
-}
+java.lang.IllegalArgumentException: URI is not hierarchical:jar:file:/opt/appuser/plusbackend.jar!/BOOT-INF/lib/delfino-v3_full-1.0.jar!/
