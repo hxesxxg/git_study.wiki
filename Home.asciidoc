@@ -1,1 +1,1 @@
-Error: UPGRADE FAILED: cannot patch "inspect" with kind Deployment: Deployment.apps "inspect" is invalid: spec.template.spec.containers[0].ports[0].containerPort: Required value
+org.springframework.security.authentication.InsufficientAuthenticationException: Full authentication is required to access this resource
