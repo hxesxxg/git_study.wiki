@@ -1,1 +1,15 @@
-java.lang.IllegalArgumentException: URI is not hierarchical:jar:file:/opt/appuser/plusbackend.jar!/BOOT-INF/lib/delfino-v3_full-1.0.jar!/
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "contents.fullname" . }}
+  labels:
+    {{- include "contents.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "contents.selectorLabels" . | nindent 4 }}
