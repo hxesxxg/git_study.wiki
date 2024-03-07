@@ -1,15 +1,1 @@
-apiVersion: v1
-kind: Service
-metadata:
-  name: {{ include "contents.fullname" . }}
-  labels:
-    {{- include "contents.labels" . | nindent 4 }}
-spec:
-  type: {{ .Values.service.type }}
-  ports:
-    - port: {{ .Values.service.port }}
-      targetPort: {{ .Values.service.targetPort }}
-      protocol: TCP
-      name: http
-  selector:
-    {{- include "contents.selectorLabels" . | nindent 4 }}
+Error: UPGRADE FAILED: cannot patch "inspect" with kind Deployment: Deployment.apps "inspect" is invalid: spec.template.spec.containers[0].ports[0].containerPort: Required value
