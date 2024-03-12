@@ -1,2 +1,2 @@
-11:06:07.840 [hz.pensive_matsumoto.priority-generic-operation.thread-0] DEBUG com.hazelcast.internal.cluster.ClusterService - [10.232.178.12]:5702 [appiron_express_cluster_] [4.2.7] Cannot send explicit suspicion, not joined yet!
-11:06:07.840 [hz.pensive_matsumoto.priority-generic-operation.thread-0] DEBUG com.hazelcast.internal.cluster.ClusterService - [10.232.178.12]:5702 [appiron_express_cluster_] [4.2.7] Not finalizing join because caller: [10.206.81.186]:5701 is not known master: [10.232.178.15]:5701
+./kubectl: line 1: syntax error near unexpected token `newline'
+./kubectl: line 1: `<!--# Id: internetaccess.html 285144 2021-06-16 05:02:06Z szhang -->'
