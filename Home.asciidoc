@@ -1,1 +1,2 @@
-The Intermediate certificate is not present on the backend server. You can get the Intermediate certificate(s) from your Certificate Authority (CA) and reinstall the certificate chain on the backend server. Ensure the chain is complete and ordered. This error can also occur with a self-signed certificate.
+
+The Intermediate certificate is missing from the backend server chain. Please ensure that the certificate chain is complete and correctly ordered on the backend server.
