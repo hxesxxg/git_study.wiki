@@ -1,2 +1,1 @@
-Error: failed to get token: adal: Refresh request failed. Status Code = '400'. Response body: {"error":"invalid_request","error_description":"Identity not found"} Endpoint http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&client_id=32032bc4-126a-4056-bd8c-faed75fea00f&resource=6dae42f8-4368-4678-94ff-3960e28e3630
-Unable to connect to the server: getting credentials: exec: executable kubelogin failed with exit code 1
+alias adminlog='k logs $(k get pod -o=name | grep admin | sed "s/pod\///")'
