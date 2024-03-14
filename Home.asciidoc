@@ -1,1 +1,1 @@
-alias adminlog='k logs $(k get pod -o=name | grep admin | sed "s/pod\///")'
+alias adminlog='k logs $(kubectl get po | awk "$3 == "Running" { print }" | awk "{ print $1 }" | grep admin)'
