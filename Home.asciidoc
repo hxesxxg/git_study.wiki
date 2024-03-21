@@ -1,2 +1,55 @@
-17:26:34.519 [vert.x-worker-thread-0] WARN HazelcastInstanceFactory:50 Hazelcast is starting in a Java modular environment (Java 9 and newer) but without proper access to required Java packages. Use additional Java arguments to provide Hazelcast access to Java internal API. The internal API access is used to get the best performance results. Arguments to be used:
- --add-modules java.se --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    kubernetes.io/tls-acme: "true"
+    meta.helm.sh/release-name: backend
+    meta.helm.sh/release-namespace: nsp-kr02-d-plus01
+  creationTimestamp: "2024-02-28T07:38:29Z"
+  generation: 11
+  labels:
+    app: backend
+    app.kubernetes.io/instance: backend
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/version: 0.9.1
+    helm.sh/chart: plus-1.0.0
+    version: 0.9.1
+  name: backend
+  namespace: nsp-kr02-d-plus01
+  resourceVersion: "105888136"
+  uid: a148d32b-2888-4c97-a4e3-b21990eff9bb
+spec:
+  rules:
+  - host: aiaplus-backend-dev.aiaazure.biz
+    http:
+      paths:
+      - backend:
+          service:
+            name: backend
+            port:
+              number: 8443
+        path: /
+        pathType: ImplementationSpecific
+  - host: aiaplus-dev-api.aiaazure.biz
+    http:
+      paths:
+      - backend:
+          service:
+            name: backend
+            port:
+              number: 8443
+        path: /
+        pathType: ImplementationSpecific
+  tls:
+  - hosts:
+    - aiaplus-backend-dev.aiaazure.biz
+    secretName: plus-backend-tls
+  - hosts:
+    - aiaplus-dev-api.aiaazure.biz
+    secretName: plus-api-tls
+status:
+  loadBalancer:
+    ingress:
+    - ip: 10.232.172.55
