@@ -1,55 +1,23 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  annotations:
-    kubernetes.io/ingress.class: nginx
-    kubernetes.io/tls-acme: "true"
-    meta.helm.sh/release-name: backend
-    meta.helm.sh/release-namespace: nsp-kr02-d-plus01
-  creationTimestamp: "2024-02-28T07:38:29Z"
-  generation: 11
-  labels:
-    app: backend
-    app.kubernetes.io/instance: backend
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: backend
-    app.kubernetes.io/version: 0.9.1
-    helm.sh/chart: plus-1.0.0
-    version: 0.9.1
-  name: backend
-  namespace: nsp-kr02-d-plus01
-  resourceVersion: "105888136"
-  uid: a148d32b-2888-4c97-a4e3-b21990eff9bb
-spec:
-  rules:
-  - host: aiaplus-backend-dev.aiaazure.biz
-    http:
-      paths:
-      - backend:
-          service:
-            name: backend
-            port:
-              number: 8443
-        path: /
-        pathType: ImplementationSpecific
-  - host: aiaplus-dev-api.aiaazure.biz
-    http:
-      paths:
-      - backend:
-          service:
-            name: backend
-            port:
-              number: 8443
-        path: /
-        pathType: ImplementationSpecific
-  tls:
-  - hosts:
-    - aiaplus-backend-dev.aiaazure.biz
-    secretName: plus-backend-tls
-  - hosts:
-    - aiaplus-dev-api.aiaazure.biz
-    secretName: plus-api-tls
-status:
-  loadBalancer:
-    ingress:
-    - ip: 10.232.172.55
+add-shell             debugfs              exim_dbmbuild  getty          mkfs.ext2             rmt                unix_update
+addgroup              delgroup             exim_dumpdb    groupadd       mkfs.ext3             rmt-tar            update-ca-certificates
+adduser               deluser              exim_fixdb     groupdel       mkfs.ext4             rsmtp              update-cracklib
+agetty                dpkg-fsys-usrunmess  exim_lock      groupmems      mkfs.minix            rsyslogd           update-exim4.conf
+badblocks             dpkg-preconfigure    exim_tidydb    groupmod       mkhomedir_helper      rtcwake            update-exim4.conf.template
+blkdiscard            dpkg-reconfigure     eximstats      grpck          mklost+found          runq               update-exim4defaults
+blkid                 dumpe2fs             exinext        grpconv        mkswap                runuser            update-passwd
+blkzone               e2freefrag           exipick        grpunconv      newusers              sendmail           update-rc.d
+blockdev              e2fsck               exiqgrep       hwclock        nologin               service            update-shells
+chcpu                 e2image              exiqsumm       iconvconfig    pam-auth-update       shadowconfig       useradd
+chgpasswd             e2label              exiwhat        installkernel  pam_getenv            start-stop-daemon  userdel
+chmem                 e2mmpstatus          faillock       invoke-rc.d    pam_namespace_helper  sudo_logsrvd       usermod
+chpasswd              e2scrub              filefrag       isosize        pam_timestamp_check   sudo_sendlog       vigr
+chroot                e2scrub_all          findfs         killall5       pivot_root            sulogin            vipw
+cpgr                  e2undo               fsck           ldattach       policy-rc.d           swaplabel          visudo
+cppw                  e4crypt              fsck.cramfs    ldconfig       pwck                  swapoff            wipefs
+cracklib-check        e4defrag             fsck.ext2      logrotate      pwconv                swapon             zic
+cracklib-format       exicyclog            fsck.ext3      logsave        pwhistory_helper      switch_root        zramctl
+cracklib-packer       exigrep              fsck.ext4      losetup        pwunconv              sysctl
+cracklib-unpacker     exim                 fsck.minix     mke2fs         readprofile           syslog2eximlog
+create-cracklib-dict  exim4                fsfreeze       mkfs           remove-shell          tarcat
+cron                  exim_checkaccess     fstab-decode   mkfs.bfs       resize2fs             tune2fs
+ctrlaltdel            exim_convert4r4      fstrim         mkfs.cramfs    rmail                 unix_chkpwd
