@@ -1,1 +1,79 @@
-[13:11:58.833]  WARN [AnnotationConfigServletWebServerApplicationContext][] Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'jointCertificationController' defined in URL [jar:file:/opt/appuser/plusauth.jar!/BOOT-INF/classes!/com/aia/plusauth/work/authcenter/controller/JointCertificationController.class]: Unsatisfied dependency expressed through constructor parameter 0; nested exception is org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'jointCertificationServiceImpl': Lookup method resolution failed; nested exception is java.lang.IllegalStateException: Failed to introspect Class [com.aia.plusauth.work.authcenter.service.impl.JointCertificationServiceImpl] from ClassLoader [org.springframework.boot.loader.LaunchedURLClassLoader@619a5dff]
+package com.aia.plusauth.global.config;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+
+import com.aia.plusauth.global.wizvera.DelfinoNonceTimeServlet;
+import com.aia.plusauth.global.wizvera.DelfinoSignResultTestServlet;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Configuration
+@RequiredArgsConstructor
+public class WizveraConfig {
+    
+    @Value("${aiak.delfino-porperties}")
+    private String staticResourcePath;
+
+    @Bean
+    public ServletRegistrationBean getServletDelfinoNonceTimeRegistrationBean() {
+
+        ServletRegistrationBean bean = new ServletRegistrationBean(new DelfinoNonceTimeServlet());
+        Map<String, String> params = new HashMap<String, String>();
+
+        bean.addUrlMappings("/wizveraServlet/DelfinoNonceTime");
+
+        bean.setLoadOnStartup(2);
+        return bean;
+    }
+
+    @Bean
+    public ServletRegistrationBean getServletDelfinoG4ServiceRegistrationBean() throws IOException {
+
+        ServletRegistrationBean bean = new ServletRegistrationBean(new com.wizvera.delfino.html5.ServiceServlet());
+        Map<String, String> params = new HashMap<String, String>();
+        String jarUrls = "file:/opt/appuser/plusbackend.jar";
+        PathMatchingResourcePatternResolver pathMatchingResourcePatternResolver = new PathMatchingResourcePatternResolver();
+        log.debug(">>>>>>>> WizveraConfig, {}",staticResourcePath);
+        // org.springframework.core.io.support.PathMatchingResourcePatternResolver 를 통한 resource 가져오기
+        Resource resource = pathMatchingResourcePatternResolver.getResource("classpath:static/config/delfino/delfino.properties");
+        if(resource != null) {
+            log.debug(">>>>>>>> WizveraConfig, {}",resource.getURL());
+        }
+        params.put("delfinoConfigLocation", "file:"+staticResourcePath);
+        
+       
+        // params.put("delfinoConfigLocation", "D:/work/plusworkspace/Plus_BackEnd/src/main/resources/lib/wizvera/delfino.properties");
+        
+        // params.put("delfinoConfigLocation", "/config/delfino/delfino.properties");
+        
+        params.put("USE_WIZVERA_CONFIG", "true");
+
+//        params.put("delfinoConfigLocation", "file:D:/work/plusworkspace/Plus_BackEnd/src/main/resources/static/config/delfino/delfino.properties");
+    
+     // params.put("delfinoConfigLocation", "file:delfino.properties");
+        
+        
+        params.put("loggingLevel", "3");
+
+        params.put("loggingDir", "");
+
+        params.put("useSession", "true");
+        
+        bean.setInitParameters(params);
+
+        bean.addUrlMappings("/wizveraServlet/DelfinoG4Service");
+
+        bean.setLoadOnStartup(1);
+        return bean;
+    }
