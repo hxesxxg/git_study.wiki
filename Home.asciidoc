@@ -1,1 +1,73 @@
-pgjdbc, the PostgreSQL JDBC Driver, allows attacker to inject SQL if using PreferQueryMode=SIMPLE. Note this is not the default. In the default mode there is no vulnerability. A placeholder for a numeric value must be immediately preceded by a minus. There must be a second placeholder for a string value after the first placeholder; both must be on the same line. By constructing a matching string payload, the attacker can inject SQL to alter the query,bypassing the protections that parameterized queries bring against SQL Injection attacks. Versions before 42.7.2, 42.6.1, 42.5.5, 42.4.4, 42.3.9, and 42.2.8 are affected.
+package com.wizvera.delfino.html5;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintWriter;
+import java.security.GeneralSecurityException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Properties;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+public class ServiceServlet extends HttpServlet {
+  private static final long serialVersionUID = -4902630575102640448L;
+  
+  public void init() throws ServletException {
+    Properties properties = new Properties();
+    String str = getInitParameter("delfinoConfigLocation");
+    if (str == null)
+      str = "/WEB-INF/lib/delfino.properties"; 
+    InputStream inputStream = null;
+    try {
+      if (str.startsWith("file:")) {
+        inputStream = new FileInputStream(str.substring(5));
+      } else {
+        String str1 = str;
+        if (str1.startsWith("classpath:"))
+          str1 = str1.substring(10); 
+        inputStream = getServletContext().getResourceAsStream(str1);
+      } 
+      properties.load(inputStream);
+      SimpleDateFormat simpleDateFormat = new SimpleDateFormat("[yyyy/MM/dd HH:mm:ss]");
+      System.out.println("##############################################################################");
+      System.out.println("### Delfino-G4(delfino4html.jsp) load " + simpleDateFormat.format(new Date()));
+      System.out.println("### storageSecret[" + properties.getProperty("g4.storageSecret") + "]");
+      System.out.println("##############################################################################");
+    } catch (Exception exception) {
+      throw new RuntimeException("delfino.properties not found");
+    } finally {
+      try {
+        if (inputStream != null)
+          inputStream.close(); 
+      } catch (IOException iOException) {}
+    } 
+    Service.setConfig(properties, getServletContext());
+    try {
+      Service.setLoggingLevel(Integer.parseInt(getInitParameter("loggingLevel")));
+    } catch (Exception exception) {
+      exception.printStackTrace();
+    } 
+    Service.setLoggingDir(getInitParameter("loggingDir"));
+    try {
+      Service.setUseSession(Boolean.parseBoolean(getInitParameter("useSession")));
+    } catch (Exception exception) {
+      exception.printStackTrace();
+    } 
+  }
+  
+  protected void service(HttpServletRequest paramHttpServletRequest, HttpServletResponse paramHttpServletResponse) throws ServletException, IOException {
+    PrintWriter printWriter = paramHttpServletResponse.getWriter();
+    try {
+      String str = Service.service(paramHttpServletRequest, getServletContext());
+      if (str != null && str.startsWith("{"))
+        paramHttpServletResponse.setContentType("application/json"); 
+      printWriter.write(Service.service(paramHttpServletRequest, getServletContext()));
+    } catch (GeneralSecurityException generalSecurityException) {
+      throw new ServletException("GeneralSecurityException", generalSecurityException);
+    } 
+  }
+}
