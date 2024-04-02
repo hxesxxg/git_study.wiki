@@ -1,25 +1,20 @@
-Caused by: java.lang.NullPointerException
-        at com.azure.security.keyvault.jca.implementation.KeyVaultClient.getAccessToken(KeyVaultClient.java:195) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.implementation.KeyVaultClient.getAliases(KeyVaultClient.java:233) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.implementation.certificates.KeyVaultCertificates.refreshCertificates(KeyVaultCertificates.java:142) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.implementation.certificates.KeyVaultCertificates.refreshCertificatesIfNeeded(KeyVaultCertificates.java:130) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.implementation.certificates.KeyVaultCertificates.getAliases(KeyVaultCertificates.java:100) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.KeyVaultKeyStore.getAllAliases(KeyVaultKeyStore.java:291) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.KeyVaultKeyStore.engineIsCertificateEntry(KeyVaultKeyStore.java:263) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at com.azure.security.keyvault.jca.KeyVaultKeyStore.engineIsKeyEntry(KeyVaultKeyStore.java:268) ~[azure-security-keyvault-jca-2.6.0.jar!/:2.6.0]
-        at java.security.KeyStore.isKeyEntry(KeyStore.java:1294) ~[?:1.8.0_372]
-        at org.apache.tomcat.util.net.SSLUtilBase.getKeyManagers(SSLUtilBase.java:334) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.SSLUtilBase.createSSLContext(SSLUtilBase.java:245) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.AbstractJsseEndpoint.createSSLContext(AbstractJsseEndpoint.java:97) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.AbstractJsseEndpoint.initialiseSsl(AbstractJsseEndpoint.java:71) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.NioEndpoint.bind(NioEndpoint.java:231) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.AbstractEndpoint.bindWithCleanup(AbstractEndpoint.java:1208) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.tomcat.util.net.AbstractEndpoint.start(AbstractEndpoint.java:1294) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.coyote.AbstractProtocol.start(AbstractProtocol.java:614) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.catalina.connector.Connector.startInternal(Connector.java:1072) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.catalina.util.LifecycleBase.start(LifecycleBase.java:183) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.apache.catalina.core.StandardService.addConnector(StandardService.java:234) ~[tomcat-embed-core-9.0.54.jar!/:?]
-        at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.addPreviouslyRemovedConnectors(TomcatWebServer.java:282) ~[spring-boot-2.5.6.jar!/:2.5.6]
-        at org.springframework.boot.web.embedded.tomcat.TomcatWebServer.start(TomcatWebServer.java:213) ~[spring-boot-2.5.6.jar!/:2.5.6]
-        at org.springframework.boot.web.servlet.context.WebServerStartStopLifecycle.start(WebServerStartStopLifecycle.java:43) ~[spring-boot-2.5.6.jar!/:2.5.6]
-        at org.springframework.context.support.DefaultLifecycleProcessor.doStart(DefaultLifecycleProcessor.java:178) ~[spring-context-5.3.12.jar!/:5.3.12]
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.security.keyvault.certificates.CertificateClient;
+import com.azure.security.keyvault.certificates.CertificateClientBuilder;
+import com.azure.security.keyvault.certificates.models.CertificateProperties;
+
+public class KeyVaultTest {
+  public static void main(String[] args) {
+    String keyVaultUrl = "https://kv-kr02-krc-d-plus-vlt01.vault.azure.net";
+
+    CertificateClient certificateClient = new CertificateClientBuilder()
+      .vaultUrl(keyVaultUrl)
+      .credential(new DefaultAzureCredentialBuilder().build())
+      .buildClient();
+
+    String certificateName = "AIAPLUSBIZ-DEV-API-CERTIFICATE";
+
+    CertificateProperties certificateProperties = certificateClient.getCertificate(certificateName).getProperties();
+    System.out.println("Certificate value: " + certificateProperties.getName());
+  }
+}
