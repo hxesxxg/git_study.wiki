@@ -1,4 +1,4 @@
-import com.azure.identity.DefaultAzureCredentialBuilder;
++import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.azure.security.keyvault.certificates.CertificateClient;
 import com.azure.security.keyvault.certificates.CertificateClientBuilder;
 import com.azure.security.keyvault.certificates.models.CertificateProperties;
@@ -17,4 +17,4 @@ public class KeyVaultTest {
     CertificateProperties certificateProperties = certificateClient.getCertificate(certificateName).getProperties();
     System.out.println("Certificate value: " + certificateProperties.getName());
   }
-}
+}+
