@@ -1,20 +1,32 @@
-import com.azure.identity.DefaultAzureCredentialBuilder;
-import com.azure.security.keyvault.certificates.CertificateClient;
-import com.azure.security.keyvault.certificates.CertificateClientBuilder;
-import com.azure.security.keyvault.certificates.models.CertificateProperties;
-
-public class KeyVaultTest {
-  public static void main(String[] args) {
-    String keyVaultUrl = "https://kv-kr02-krc-d-plus-vlt01.vault.azure.net";
-
-    CertificateClient certificateClient = new CertificateClientBuilder()
-      .vaultUrl(keyVaultUrl)
-      .credential(new DefaultAzureCredentialBuilder().build())
-      .buildClient();
-
-    String certificateName = "AIAPLUSBIZ-DEV-API-CERTIFICATE";
-
-    CertificateProperties certificateProperties = certificateClient.getCertificate(certificateName).getProperties();
-    System.out.println("Certificate value: " + certificateProperties.getName());
-  }
-}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: backcall
+  annotations:
+     kubernetes.io/ingress.class: nginx
+     kubernetes.io/tls-acme: "true"
+     nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: "nginx"
+  tls:
+    - hosts:
+        - aiaplus-backend-dev.aiaazure.biz
+      secretName: plus-backend-tls
+  rules:
+  - host: aiaplus-backend-dev.aiaazure.biz
+    http:
+      paths:
+      - path: /
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: backend
+            port:
+              number: 8443
+      - path: /hpc(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: happycall
+            port:
+              number: 8443
